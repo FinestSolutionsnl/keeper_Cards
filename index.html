@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keeper Cards</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #111; color: #eee; padding: 1rem; }
+    h1 { text-align: center; margin-bottom: 1rem; }
+    table { width: 100%; border-collapse: collapse; margin: auto; }
+    th, td { border: 1px solid #333; padding: 6px; text-align: center; }
+    tr:nth-child(even) { background: #222; }
+    .kept-once { background: green; color: white; }
+    .kept-twice { background: blue; color: white; }
+    .undrafted { background: yellow; color: black; }
+    .available { background: grey; color: white; }
+    .pick { background: gold; color: black; }
+  </style>
+</head>
+<body>
+  <h1>Keeper Cards</h1>
+  <table id="keeper-table"></table>
+
+  <script>
+    const sheetUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJtO36t9vLH7gBTulfwweL3bB2BZ1riAe-7IJd0G3_3oyhgj_DvE7DCxxUOH6bOMtAtiGCaaVKotz5/pub?gid=707573410&single=true&output=csv";
+
+    async function loadSheet() {
+      const res = await fetch(sheetUrl);
+      const text = await res.text();
+      const rows = text.trim().split("\n").map(r => r.split(","));
+
+      let html = "<thead><tr>";
+      rows[0].forEach(h => { html += `<th>${h}</th>`; });
+      html += "</tr></thead><tbody>";
+
+      for (let i = 1; i < rows.length; i++) {
+        html += "<tr>";
+        rows[i].forEach(cell => {
+          let css = "";
+          const val = cell.trim().toLowerCase();
+          if (val === "kept once") css = "kept-once";
+          else if (val === "kept twice") css = "kept-twice";
+          else if (val === "undrafted") css = "undrafted";
+          else if (val === "available") css = "available";
+          else if (val === "pick") css = "pick";
+          html += `<td class="${css}">${cell}</td>`;
+        });
+        html += "</tr>";
+      }
+
+      document.getElementById("keeper-table").innerHTML = html + "</tbody>";
+    }
+
+    loadSheet();
+  </script>
+</body>
+</html>
